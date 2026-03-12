@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jual Beli Mobil & Truk Bekas</title>
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+
+  <!-- Navbar -->
+  <nav class="bg-blue-600 text-white p-4">
+    <div class="container mx-auto flex justify-between">
+      <h1 class="font-bold text-xl">TOKO RAHMA JAYA
+      </h1>
+      <span>Mobil & Truk Bekas Berkualitas</span>
+    </div>
+  </nav>
+
+  <!-- Form Input -->
+  <section class="container mx-auto p-6">
+    <div class="bg-white p-6 rounded shadow">
+      <h2 class="text-lg font-bold mb-4">Form Jual Kendaraan</h2>
+      <form id="mobilForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <input type="text" id="nama" placeholder="Nama Penjual" class="border p-2 rounded" required />
+        <select id="jenis" class="border p-2 rounded" required>
+          <option value="">Jenis Kendaraan</option>
+          <option value="Mobil">Mobil</option>
+          <option value="Truk">Truk</option>
+        </select>
+        <input type="text" id="merk" placeholder="Merk Kendaraan" class="border p-2 rounded" required />
+        <input type="number" id="tahun" placeholder="Tahun" class="border p-2 rounded" required />
+        <input type="number" id="harga" placeholder="Harga (Rp)" class="border p-2 rounded" required />
+        <textarea id="deskripsi" placeholder="Deskripsi" class="border p-2 rounded md:col-span-2"></textarea>
+        <button type="submit" class="bg-blue-600 text-white p-2 rounded md:col-span-2 hover:bg-blue-700">Simpan ke Spreadsheet</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Daftar Kendaraan -->
+  <section class="container mx-auto p-6">
+    <h2 class="text-lg font-bold mb-4">Daftar Kendaraan Dijual</h2>
+    <div id="listMobil" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+  </section>
+
+  <!-- JavaScript -->
+  <script>
+    // GANTI dengan URL Web App Google Apps Script kamu
+    const scriptURL = "PASTE_URL_GOOGLE_APPS_SCRIPT";
+
+    const form = document.getElementById('mobilForm');
+    const listMobil = document.getElementById('listMobil');
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+
+      const data = {
+        nama: document.getElementById('nama').value,
+        jenis: document.getElementById('jenis').value,
+        merk: document.getElementById('merk').value,
+        tahun: document.getElementById('tahun').value,
+        harga: document.getElementById('harga').value,
+        deskripsi: document.getElementById('deskripsi').value
+      };
+
+      fetch(scriptURL, {
+        method: 'POST',
+        body: JSON.stringify(data)
+      })
+      .then(res => res.text())
+      .then(() => {
+        alert('Data berhasil disimpan!');
+        tampilkanKendaraan(data);
+        form.reset();
+      })
+      .catch(err => alert('Gagal menyimpan data'));
+    });
+
+    function tampilkanKendaraan(data) {
+      const card = document.createElement('div');
+      card.className = 'bg-white p-4 rounded shadow';
+      card.innerHTML = `
+        <h3 class="font-bold">${data.jenis} - ${data.merk}</h3>
+        <p>Tahun: ${data.tahun}</p>
+        <p class="text-blue-600 font-semibold">Rp ${Number(data.harga).toLocaleString('id-ID')}</p>
+        <p class="text-sm text-gray-600">${data.deskripsi}</p>
+      `;
+      listMobil.appendChild(card);
+    }
+  </script>
+
+</body>
+</html>
